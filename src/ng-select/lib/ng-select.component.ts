@@ -428,17 +428,12 @@ export class NgSelectComponent implements OnDestroy, OnChanges, OnInit, AfterVie
 			$event.preventDefault();
 		}
 
-		if (target.classList.contains('ng-clear-wrapper')) {
-			this.handleClearClick();
-			return;
-		}
-
 		if (target.classList.contains('ng-arrow-wrapper')) {
 			this.handleArrowClick();
 			return;
 		}
 
-		if (target.classList.contains('ng-value-icon')) {
+		if (target.classList.contains('ng-value-icon') || target.classList.contains('ng-clear-wrapper')) {
 			return;
 		}
 
@@ -450,6 +445,21 @@ export class NgSelectComponent implements OnDestroy, OnChanges, OnInit, AfterVie
 			this.open();
 		} else {
 			this.toggle();
+		}
+	}
+
+	handleMouseup($event: MouseEvent) {
+		const target = $event.target as HTMLElement;
+		if (this.preventToggleOnRightClick && $event.button === 2) {
+			return false;
+		}
+
+		if (target.tagName !== 'INPUT') {
+			$event.preventDefault();
+		}
+
+		if (target.classList.contains('ng-clear-wrapper')) {
+			this.handleClearClick();
 		}
 	}
 

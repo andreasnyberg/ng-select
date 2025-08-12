@@ -4222,49 +4222,22 @@ describe('NgSelectComponent', () => {
 				};
 			}));
 
-			it('should clear model except disabled', fakeAsync(() => {
+			it('should not clear model', fakeAsync(() => {
 				triggerMousedown();
 				tickAndDetectChanges(fixture);
-				expect(fixture.componentInstance.selectedCities.length).toBe(1);
-				expect(fixture.componentInstance.selectedCities[0]).toEqual(
-					jasmine.objectContaining({
-						id: 2,
-						name: 'Kaunas',
-					}),
-				);
-				expect(fixture.componentInstance.onChange).toHaveBeenCalledTimes(1);
+				expect(fixture.componentInstance.selectedCities.length).toBe(2);
+				expect(fixture.componentInstance.onChange).toHaveBeenCalledTimes(0);
 			}));
 
-			it('should clear only search text', fakeAsync(() => {
+			it('should not clear search text', fakeAsync(() => {
+				const searchTerm = 'Hey! Whats up!?';
 				fixture.componentInstance.selectedCities = null;
-				fixture.componentInstance.select.searchTerm = 'Hey! Whats up!?';
+				fixture.componentInstance.select.searchTerm = searchTerm;
 				tickAndDetectChanges(fixture);
 				triggerMousedown();
 				tickAndDetectChanges(fixture);
 				expect(fixture.componentInstance.onChange).toHaveBeenCalledTimes(0);
-				expect(fixture.componentInstance.select.searchTerm).toBe(null);
-			}));
-
-			it('should not open dropdown', fakeAsync(() => {
-				triggerMousedown();
-				tickAndDetectChanges(fixture);
-				expect(fixture.componentInstance.select.isOpen).toBe(false);
-			}));
-
-			it('clear button should not appear if select is disabled', fakeAsync(() => {
-				fixture.componentInstance.disabled = true;
-				tickAndDetectChanges(fixture);
-				tickAndDetectChanges(fixture);
-				const el = fixture.debugElement.query(By.css('.ng-clear-wrapper'));
-				expect(el).toBeNull();
-			}));
-
-			it('clear button should not appear if select is readonly', fakeAsync(() => {
-				fixture.componentInstance.readonly = true;
-				tickAndDetectChanges(fixture);
-				tickAndDetectChanges(fixture);
-				const el = fixture.debugElement.query(By.css('.ng-clear-wrapper'));
-				expect(el).toBeNull();
+				expect(fixture.componentInstance.select.searchTerm).toBe(searchTerm);
 			}));
 		});
 
@@ -4346,6 +4319,89 @@ describe('NgSelectComponent', () => {
 				triggerMousedown();
 				tickAndDetectChanges(fixture);
 				expect(fixture.componentInstance.select.isOpen).toBe(true);
+			}));
+		});
+	});
+	
+	describe('Mouseup', () => {
+		let fixture: ComponentFixture<NgSelectTestComponent>;
+		let triggerMouseup = null;
+
+		describe('clear icon click', () => {
+			beforeEach(fakeAsync(() => {
+				fixture = createTestingModule(
+					NgSelectTestComponent,
+					`<ng-select [items]="cities"
+                            (change)="onChange($event)"
+                            bindLabel="name"
+                            [multiple]="true"
+                            [disabled]="disabled"
+                            [readonly]="readonly"
+                            [(ngModel)]="selectedCities">
+                    </ng-select>`,
+				);
+
+				spyOn(fixture.componentInstance, 'onChange');
+				const disabled = { ...fixture.componentInstance.cities[1], disabled: true };
+				fixture.componentInstance.selectedCities = <any>[fixture.componentInstance.cities[0], disabled];
+				tickAndDetectChanges(fixture);
+				fixture.componentInstance.cities[1].disabled = true;
+				fixture.componentInstance.cities = [...fixture.componentInstance.cities];
+				tickAndDetectChanges(fixture);
+				triggerMouseup = () => {
+					const control = fixture.debugElement.query(By.css('.ng-select-container'));
+					control.triggerEventHandler(
+						'mouseup',
+						createEvent({
+							classList: { contains: (term) => term === 'ng-clear-wrapper' },
+						}),
+					);
+				};
+			}));
+
+			it('should clear model except disabled', fakeAsync(() => {
+				triggerMouseup();
+				tickAndDetectChanges(fixture);
+				expect(fixture.componentInstance.selectedCities.length).toBe(1);
+				expect(fixture.componentInstance.selectedCities[0]).toEqual(
+					jasmine.objectContaining({
+						id: 2,
+						name: 'Kaunas',
+					}),
+				);
+				expect(fixture.componentInstance.onChange).toHaveBeenCalledTimes(1);
+			}));
+
+			it('should clear only search text', fakeAsync(() => {
+				fixture.componentInstance.selectedCities = null;
+				fixture.componentInstance.select.searchTerm = 'Hey! Whats up!?';
+				tickAndDetectChanges(fixture);
+				triggerMouseup();
+				tickAndDetectChanges(fixture);
+				expect(fixture.componentInstance.onChange).toHaveBeenCalledTimes(0);
+				expect(fixture.componentInstance.select.searchTerm).toBe(null);
+			}));
+
+			it('should not open dropdown', fakeAsync(() => {
+				triggerMouseup();
+				tickAndDetectChanges(fixture);
+				expect(fixture.componentInstance.select.isOpen).toBe(false);
+			}));
+
+			it('clear button should not appear if select is disabled', fakeAsync(() => {
+				fixture.componentInstance.disabled = true;
+				tickAndDetectChanges(fixture);
+				tickAndDetectChanges(fixture);
+				const el = fixture.debugElement.query(By.css('.ng-clear-wrapper'));
+				expect(el).toBeNull();
+			}));
+
+			it('clear button should not appear if select is readonly', fakeAsync(() => {
+				fixture.componentInstance.readonly = true;
+				tickAndDetectChanges(fixture);
+				tickAndDetectChanges(fixture);
+				const el = fixture.debugElement.query(By.css('.ng-clear-wrapper'));
+				expect(el).toBeNull();
 			}));
 		});
 	});
